@@ -2,9 +2,11 @@
 import { computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useGameState } from '@/composables/useGameState'
+import { useTutorial } from '@/composables/useTutorial'
 
 const router = useRouter()
 const { state, restartGame, returnToStart } = useGameState()
+const { requestAfterFailureTutorial } = useTutorial()
 
 onMounted(() => {
   if (state.phase !== 'ended' && !state.score) {
@@ -20,6 +22,9 @@ const starArray = computed(() => {
 })
 
 const handleRestart = () => {
+  if (score.value && score.value.stars <= 2) {
+    requestAfterFailureTutorial()
+  }
   restartGame()
   router.push('/game')
 }
